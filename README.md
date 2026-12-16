@@ -2,6 +2,18 @@
 
 Tải ứng dụng Windows: [bản phát hành mới nhất](https://github.com/PATCoder97/ZaloDesk/releases/latest).
 
+Bản 0.4.27 bỏ cách tự chọn theo số trong tên thư mục. App ưu tiên Zalo đang chạy, sau đó đường dẫn đã lưu từ lần chọn trước; nếu có nhiều bộ cài chưa xác định thì yêu cầu chọn đúng EXE. Nút **Kiểm tra** hiển thị phiên bản đọc từ metadata EXE cùng đường dẫn đầy đủ. Mẫu patch được nhận diện theo nội dung file, không theo tên thư mục hay số phiên bản.
+
+Bản 0.4.26 bổ sung cấu trúc DevTools đặt trực tiếp trong cấu hình cửa sổ và nút **Kiểm tra** để đọc trạng thái EXE, ASAR và backup ngay trong app. Toàn bộ logic kiểm tra, patch, backup và restore được biên dịch trong `ZaloDesk.exe`; không cần thư mục batch, script Python, Node hay tải công cụ ngoài. Mẫu mới chỉ bật DevTools ở cấu hình cửa sổ chat có `preload-render.js`, giữ nguyên các tùy chọn bảo mật khác. Mẫu chưa được hỗ trợ vẫn bị từ chối trước khi ghi.
+
+Bản 0.4.25 sửa chọn nhầm launcher `Zalo.exe` ở thư mục gốc: tự tìm thư mục `Zalo-X.Y.Z` mới nhất có đủ EXE và ASAR, hiển thị đường dẫn thực và dùng cùng đường dẫn khi kết nối. Chọn trực tiếp EXE trong một thư mục phiên bản sẽ giữ nguyên phiên bản đó. Nếu không có bộ file hợp lệ, app báo hướng dẫn chọn lại trước khi ghi.
+
+Bản 0.4.24 thêm **Patch Zalo** và **Restore Zalo** ngay trong cửa sổ app, chuyển logic từ `tools/batch/01` sang C# nên không cần Python. Thoát hẳn Zalo ở khay hệ thống, chọn `Zalo.exe` trong thư mục phiên bản có `resources/app.asar`, rồi bấm Patch. Sau đó bấm **Kết nối Zalo** để mở đúng file đã chọn. Patch bật node-cli-inspect, tắt ASAR integrity và sửa hai mẫu DevTools; việc sửa EXE làm chữ ký số của file không còn hợp lệ.
+
+App giữ bản sao cạnh file gốc: `Zalo.exe.orig` và `resources/app.asar.devtools.orig`. Restore yêu cầu đủ hai bản sao, hỗ trợ tên cũ `app.asar.orig`, kiểm tra chúng khớp nội dung phiên bản đang chọn và khôi phục cả hai file. Không ghi đè bản sao có sẵn. Nếu Zalo cập nhật hoặc mẫu không còn khớp, app dừng và báo lỗi. Thao tác giữ khóa hai file, đọc kiểm chứng sau ghi và thử hoàn tác khi gặp lỗi ghi; bản sao vẫn được giữ lại. Sau restore, kết nối tiện ích có thể không hoạt động đến khi patch lại.
+
+Kiểm tra patch/restore trên file giả lập: `dotnet run --project tools/patch-tests/PatchTests.csproj -c Release`. Dùng thêm `-- --check "đường-dẫn/Zalo.exe"` để chỉ đọc trạng thái, hoặc `-- --roundtrip-copy "đường-dẫn/Zalo.exe"` để sao chép EXE/ASAR vào thư mục tạm rồi kiểm tra patch, patch lặp, trạng thái và restore bằng SHA-256. Bài kiểm tra bản sao không sửa bộ Zalo đã cài và không mở Zalo.
+
 Bản 0.4.23 thêm cập nhật từ GitHub Releases. App kiểm tra khi khởi động và mỗi 24 giờ; bạn cũng có thể bấm **Kiểm tra cập nhật** trong cửa sổ hoặc menu khay. Khi có bản mới, xác nhận để tải, kiểm tra SHA-256 và khởi động lại. File được thay ngay tại đường dẫn đang dùng, giữ nguyên cấu hình khởi động Windows. Bản cũ được lưu cạnh EXE với đuôi `.previous`. Cần có quyền ghi vào thư mục ứng dụng và kết nối GitHub; lỗi mạng không ảnh hưởng kết nối Zalo.
 
 Để phát hành bản tiếp theo: cập nhật phiên bản trong `ZaloDesk.csproj` và `Assets/menu.js`, commit rồi push tag `vX.Y.Z`. GitHub Actions tự build và đính kèm `ZaloDesk.exe` cùng checksum vào Release. Người dùng tải file EXE trong Release; **Download ZIP** chỉ chứa mã nguồn.
