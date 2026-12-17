@@ -7,25 +7,27 @@
   const set = (key,value) => { if(api.settings[key]!==value) document.querySelector(`[data-config=${key}]`).click(); };
   const pause = () => document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyP',ctrlKey:true,shiftKey:true,bubbles:true}));
   const root = document.createElement('div'); root.style.cssText='position:fixed;left:-2000px';
-  root.innerHTML='<div class="conv-item"><span class="conv-item-title__name">Real name</span><div class="conv-item-body">Private preview 123</div></div><div class="chat-message"><div class="message-action"><div class="card--text">Secret <strong>message</strong><br>next line</div><div class="card-send-time">12:00</div></div></div>';
+  root.innerHTML='<div class="conv-item"><span class="conv-item-title__name">Real name</span><div class="conv-item-body">Private preview 123</div></div><div class="chat-message"><div class="message-action"><div class="text-message__container"><div class="card--text">Secret <strong>message</strong><br>next line!</div></div><div class="card-send-time">12:00</div></div></div>';
   document.body.append(root);
   const text=root.querySelector('.card--text'), strong=text.querySelector('strong');
   try {
     if(api.settings.privacyPaused) pause();
     open();set('blur',true);set('blurList',true);choose('lorem');
-    assert(text.textContent!=='Secret messagenext line' && text.textContent.toLowerCase().includes('lorem'),'Text nodes show dummy words');
+    const proverb = text.firstChild.data, preview = root.querySelector('.conv-item-body');
+    assert(proverb.endsWith('.') && text.textContent===proverb && !proverb.includes('Secret'),'One whole proverb replaces the message, including punctuation and nested text');
+    assert(preview.textContent.endsWith('.') && !preview.textContent.includes('123'),'Conversation preview uses a proverb');
     assert(text.querySelector('strong')===strong && text.querySelector('br'),'Original formatting and child elements preserved');
     assert(getComputedStyle(text).filter==='none' && getComputedStyle(root.querySelector('.conv-item-body')).filter==='none','No covering filter on text');
     assert(root.querySelector('.card-send-time').textContent==='12:00' && root.querySelector('.conv-item-title__name').textContent==='Real name','Names and timestamps unchanged');
     text.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));
-    assert(text.textContent==='Secret messagenext line','Hover restores original text');
+    assert(text.textContent==='Secret messagenext line!','Hover restores original text');
     text.dispatchEvent(new PointerEvent('pointerout',{bubbles:true,relatedTarget:document.body}));
-    assert(text.textContent!=='Secret messagenext line','Leaving masks text again');
+    assert(text.textContent===proverb,'Leaving restores the same proverb');
     text.firstChild.data='Updated message';
     await new Promise(resolve=>setTimeout(resolve,0));
     assert(!text.textContent.includes('Updated message'),'New text is masked after renderer updates');
     pause();
-    assert(text.textContent==='Updated messagemessagenext line','Pause restores latest content without overwriting renderer updates');
+    assert(text.textContent==='Updated messagemessagenext line!','Pause restores latest content without overwriting renderer updates');
     pause();choose('soft');
     assert(root.querySelector('.conv-item-body').textContent==='Private preview 123','Changing effects restores original preview');
   } finally {

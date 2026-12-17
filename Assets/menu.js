@@ -18,7 +18,7 @@
     lavender: { name: 'Lavender', colors: ['#f3f0ff', '#e8e0fc', '#d8c9fa', '#453369'] }
   };
   if (!themes[config.theme]) config.theme = 'default';
-  const blurEffects = { soft: 'Mờ Gaussian', telegram: 'Hạt động (kiểu Telegram)', mosaic: 'Ô vuông (Mosaic)', lorem: 'Chữ giả (Lorem ipsum)', solid: 'Thanh đen' };
+  const blurEffects = { soft: 'Làm mờ', lorem: 'Chữ giả (Ca dao, tục ngữ)' };
   if (!Object.hasOwn(blurEffects, config.blurEffect)) config.blurEffect = 'soft';
   config.blurLevel = Math.max(2, Math.min(20, config.blurLevel));
   const icon = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7m-3.5-3.5v7"/></svg>';
@@ -44,78 +44,28 @@
   function chosenAvatar() { return avatarPresets[config.avatar].image; }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(config)); } catch { } apply(); }
   function toggleQuickPrivacy() { config.privacyPaused = !config.privacyPaused; save(); }
-  const privacyFilters = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  privacyFilters.id = 'zalodesk-privacy-filters';
-  privacyFilters.setAttribute('aria-hidden', 'true');
-  privacyFilters.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
   function effectFilter() {
-    if (config.blurEffect === 'lorem') return 'none';
-    if (config.blurEffect === 'soft') return `blur(${config.blurLevel}px)`;
-    if (config.blurEffect === 'mosaic') return 'url("#zalodesk-mosaic") blur(2px)';
-    return `url("#zalodesk-${config.blurEffect}")`;
+    return config.blurEffect === 'lorem' ? 'none' : `blur(${config.blurLevel}px)`;
   }
-  let filterStrength, particleFrame = 0;
-  const dustCanvas = document.createElement('canvas'); dustCanvas.width = dustCanvas.height = 192;
-  const dustContext = dustCanvas.getContext('2d');
-  let dust = [];
-  let seed = 731;
-  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-  function drawDust(step = false) {
-    const ctx = dustContext, edge = 192;
-    ctx.fillStyle = '#d5d9df'; ctx.fillRect(0, 0, edge, edge);
-    for (const dot of dust) {
-      if (step) {
-        dot.age += 1 / 30;
-        if (dot.age >= dot.life) { dot.x = random() * edge; dot.y = random() * edge; dot.age = 0; dot.phase = random() * Math.PI * 2; }
-        const angle = Math.sin(dot.x / 35 + particleFrame / 110) + Math.cos(dot.y / 40 - particleFrame / 160) + dot.phase;
-        dot.x = (dot.x + Math.cos(angle) * .32 + edge) % edge;
-        dot.y = (dot.y + Math.sin(angle) * .32 + edge) % edge;
-      }
-      const opacity = Math.sin(Math.PI * dot.age / dot.life) * .65;
-      ctx.fillStyle = `rgba(${dot.light ? '255,255,255' : '85,96,111'},${opacity})`;
-      ctx.beginPath(); ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2); ctx.fill();
-    }
-    return dustCanvas.toDataURL();
-  }
-  function updatePrivacyFilters() {
-    if (!privacyFilters.isConnected) document.documentElement.append(privacyFilters);
-    const textColor = getComputedStyle(document.querySelector('.conv-item') || document.body).color.match(/[\d.]+/g)?.map(Number) || [0, 0, 0];
-    const dark = textColor[0] * .2126 + textColor[1] * .7152 + textColor[2] * .0722 > 140;
-    const filterKey = `${config.blurLevel}:${dark}`;
-    if (filterStrength === filterKey) return;
-    filterStrength = filterKey;
-    // The square cover is an opaque pattern, independent of message pixels.
-    const size = Math.round(config.blurLevel);
-    const canvas = document.createElement('canvas'); canvas.width = canvas.height = size * 8;
-    const ctx = canvas.getContext('2d');
-    const shades = dark ? ['#30363f', '#343a43', '#383f49', '#3c434d', '#404751'] : ['#d8dde4', '#dce1e7', '#e0e4ea', '#e4e8ed', '#e8ebef'];
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-      ctx.fillStyle = shades[Math.floor(random() * shades.length)]; ctx.fillRect(x * size, y * size, size, size);
-    }
-    const squares = canvas.toDataURL();
-    // Particle density and fade lifetimes follow the approach of Telegram's DotRenderer.
-    dust = Array.from({ length: 900 + config.blurLevel * 35 }, () => {
-      const life = .9 + random() * 1.1;
-      return { x: random() * 192, y: random() * 192, life, age: random() * life, phase: random() * Math.PI * 2, radius: .5 + random() * .7, light: random() > .6 };
-    });
-    privacyFilters.innerHTML = `<defs>
-      <filter id="zalodesk-mosaic" x="0" y="0" width="100%" height="100%" primitiveUnits="userSpaceOnUse">
-        <feImage href="${squares}" x="0" y="0" width="${size * 8}" height="${size * 8}" result="squares"/>
-        <feTile in="squares"/>
-      </filter>
-      <filter id="zalodesk-telegram" x="0" y="0" width="100%" height="100%" primitiveUnits="userSpaceOnUse">
-        <feImage href="${drawDust()}" x="0" y="0" width="192" height="192" result="dots"/>
-        <feTile in="dots"/>
-      </filter>
-      <filter id="zalodesk-solid" x="0" y="0" width="100%" height="100%"><feFlood flood-color="#18202b"/></filter></defs>`;
-  }
-  const particleTimer = setInterval(() => {
-    if (disposed || document.hidden || !config.motion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if ((config.privacyPaused || (!config.blur && !config.blurList) || config.blurEffect !== 'telegram') && !menu) return;
-    if (++particleFrame % 15 === 0 && config.blurEffect === 'mosaic') updatePrivacyFilters();
-    const image = privacyFilters.querySelector('#zalodesk-telegram feImage');
-    if (image && dust.length) { particleFrame++; image.setAttribute('href', drawDust(true)); }
-  }, 1000 / 30);
+  const proverbs = [
+    'Có công mài sắt, có ngày nên kim.',
+    'Đi một ngày đàng, học một sàng khôn.',
+    'Ăn quả nhớ kẻ trồng cây.',
+    'Uống nước nhớ nguồn.',
+    'Gần mực thì đen, gần đèn thì sáng.',
+    'Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.',
+    'Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.',
+    'Thương người như thể thương thân.',
+    'Học ăn, học nói, học gói, học mở.',
+    'Chớ thấy sóng cả mà ngã tay chèo.',
+    'Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau.',
+    'Đói cho sạch, rách cho thơm.',
+    'Có chí thì nên.',
+    'Tốt gỗ hơn tốt nước sơn.',
+    'Lá lành đùm lá rách.',
+    'Kiến tha lâu cũng đầy tổ.'
+  ];
+  const proverbByScope = new WeakMap();
   const loremNodes = new Map();
   let loremPointer;
   function restoreLorem() {
@@ -127,30 +77,32 @@
     const roots = [];
     if (config.blurList) roots.push(...document.querySelectorAll('.conv-item-body'));
     if (config.blur) roots.push(...document.querySelectorAll('.chat-message .text-message__container,.chat-message .card--text,.chat-message [data-id="div_ReceivedMsg_Text"]'));
-    const wanted = new Set();
+    const wanted = new Map();
+    const usedScopes = new Set();
     for (const root of roots) {
       const scope = root.closest('.conv-item,.msg-item,.chat-message') || root;
       if (scope.matches(':hover') || (loremPointer && scope.contains(loremPointer))) continue;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let node; (node = walker.nextNode());) {
-        if (!node.data.trim() || node.parentElement?.closest('script,style,button,[contenteditable],.message-reaction-container,.card-send-time,.card-sender-name,.zd-copy-action,[data-zd-message-tools]')) continue;
-        wanted.add(node);
+        if (wanted.has(node) || node.parentElement?.closest('script,style,button,[contenteditable],.message-reaction-container,.card-send-time,.card-sender-name,.zd-copy-action,[data-zd-message-tools]')) continue;
+        const saved = loremNodes.get(node);
+        const original = saved && node.data === saved.fake ? saved.original : node.data;
+        if (!original.trim()) continue;
+        let fake = '';
+        if (!usedScopes.has(scope)) {
+          if (!proverbByScope.has(scope)) proverbByScope.set(scope, proverbs[Math.floor(Math.random() * proverbs.length)]);
+          fake = proverbByScope.get(scope);
+          usedScopes.add(scope);
+        }
+        wanted.set(node, { original, fake });
       }
     }
     for (const [node, saved] of loremNodes) {
       if (!wanted.has(node)) { if (node.data === saved.fake) node.data = saved.original; loremNodes.delete(node); }
-      else if (node.data !== saved.fake) loremNodes.delete(node); // Zalo updated or recycled this node.
     }
-    const words = ['lorem', 'ipsum', 'dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit'];
-    for (const node of wanted) {
-      if (loremNodes.has(node)) continue;
-      const original = node.data; let index = 0;
-      const fake = original.replace(/[\p{L}\p{N}]+/gu, word => {
-        const sample = words[index++ % words.length];
-        const replacement = sample.repeat(Math.ceil(word.length / sample.length)).slice(0, word.length);
-        return word[0] === word[0].toUpperCase() ? replacement[0].toUpperCase() + replacement.slice(1) : replacement;
-      });
-      if (fake !== original) { loremNodes.set(node, { original, fake }); node.data = fake; }
+    for (const [node, replacement] of wanted) {
+      loremNodes.set(node, replacement);
+      if (node.data !== replacement.fake) node.data = replacement.fake;
     }
   }
   function loremHover(event) {
@@ -160,10 +112,9 @@
   document.addEventListener('pointerover', loremHover, true);
   document.addEventListener('pointerout', loremHover, true);
   function apply() {
-    updatePrivacyFilters();
     const strengthValue = menu?.querySelector('[data-strength-value]');
-    if (strengthValue) strengthValue.textContent = config.blurEffect === 'lorem' ? 'Giữ nguyên kiểu chữ gốc' : (config.blurEffect === 'mosaic' ? `Ô ${config.blurLevel} × ${config.blurLevel}px` : `${config.blurLevel}px`);
-    const sample = menu?.querySelector('.zd-effect-preview > div'); if (sample) { sample.style.filter = effectFilter(); sample.textContent = config.blurEffect === 'lorem' ? 'Lorem ipsum dolor sit amet' : 'Tin nhắn riêng tư'; }
+    if (strengthValue) strengthValue.textContent = config.blurEffect === 'lorem' ? 'Giữ nguyên kiểu chữ gốc' : `${config.blurLevel}px`;
+    const sample = menu?.querySelector('.zd-effect-preview > div'); if (sample) { sample.style.filter = effectFilter(); sample.textContent = config.blurEffect === 'lorem' ? proverbs[0] : 'Tin nhắn riêng tư'; }
     const privacyOn = !config.privacyPaused;
     const contentParts = '.message-action > :not(.message-reaction-container):not(.card-send-time):not(.zd-copy-action)';
     const oldParts = ':is(.text-message__container,.card--text,.chatImageMessage,.img-msg-v2,.card--group-photo,.file-message__container,.video-msg-container,.chatStickerMessage,.chatGifMessage)';
@@ -522,7 +473,7 @@
     label.append(select); parent.append(label);
     note(parent, 'Xem thử — rê chuột để hiện nội dung:');
     const preview = document.createElement('div'); preview.className = 'zd-effect-preview'; preview.style.cssText = 'margin:0 10px 8px;overflow:visible;border-radius:6px';
-    const sample = document.createElement('div'); sample.style.cssText = 'height:64px;display:grid;place-content:center;background:linear-gradient(110deg,#2a9d8f,#e9c46a,#e76f51);color:#172b4d;font-weight:600'; sample.textContent = config.blurEffect === 'lorem' ? 'Lorem ipsum dolor sit amet' : 'Tin nhắn riêng tư';
+    const sample = document.createElement('div'); sample.style.cssText = 'height:64px;display:grid;place-content:center;background:linear-gradient(110deg,#2a9d8f,#e9c46a,#e76f51);color:#172b4d;font-weight:600'; sample.textContent = config.blurEffect === 'lorem' ? proverbs[0] : 'Tin nhắn riêng tư';
     preview.append(sample); parent.append(preview);
     preview.onmouseenter = () => { sample.style.filter = 'none'; };
     preview.onmouseleave = () => { sample.style.filter = effectFilter(); };
@@ -533,7 +484,7 @@
   function blurRange(parent) {
     note(parent, 'MỨC ĐỘ CHE', 'zd-section'); const range = document.createElement('div'); range.className = 'zd-range';
     const input = document.createElement('input'); input.type = 'range'; input.min = '2'; input.max = '20'; input.value = config.blurLevel; input.setAttribute('aria-label', 'Độ mờ tin nhắn');
-    const value = document.createElement('span'); value.className = 'zd-note'; value.dataset.strengthValue = ''; value.textContent = config.blurEffect === 'lorem' ? 'Giữ nguyên kiểu chữ gốc' : (config.blurEffect === 'mosaic' ? `Ô ${config.blurLevel} × ${config.blurLevel}px` : `${config.blurLevel}px`);
+    const value = document.createElement('span'); value.className = 'zd-note'; value.dataset.strengthValue = ''; value.textContent = config.blurEffect === 'lorem' ? 'Giữ nguyên kiểu chữ gốc' : `${config.blurLevel}px`;
     input.oninput = () => { config.blurLevel = Number(input.value); value.textContent = config.blurEffect === 'lorem' ? 'Giữ nguyên kiểu chữ gốc' : `${config.blurLevel}px`; save(); }; range.append(input, value); parent.append(range);
   }
   function row(parent, label, action, key) {
@@ -628,7 +579,7 @@
     document.removeEventListener('scroll', fitVisibleActions, true);
     for (const [surface, offset] of actionOffsets) surface.style.translate = offset.original;
     actionOffsets.clear();
-    disposed = true; clearInterval(particleTimer); observer.disconnect(); restoreLorem(); document.removeEventListener('pointerover', loremHover, true); document.removeEventListener('pointerout', loremHover, true); clearTimeout(messageTimer); document.querySelectorAll('[data-zd-message-tools],.zd-copy-action,.zd-reaction-tier').forEach(e => e.remove()); document.querySelectorAll('.zd-copy-anchor').forEach(e=>e.classList.remove('zd-copy-anchor')); document.removeEventListener('pointerdown', pointer, true); document.removeEventListener('pointerover', hoverTools, true); document.removeEventListener('keydown', keyboard, true); window.removeEventListener('resize', resize); closeMenu(); closeDialog(); closeReactions(); button?.remove(); style.remove(); visual.remove(); themeStyle.remove(); privacyFilters.remove();
+    disposed = true; observer.disconnect(); restoreLorem(); document.removeEventListener('pointerover', loremHover, true); document.removeEventListener('pointerout', loremHover, true); clearTimeout(messageTimer); document.querySelectorAll('[data-zd-message-tools],.zd-copy-action,.zd-reaction-tier').forEach(e => e.remove()); document.querySelectorAll('.zd-copy-anchor').forEach(e=>e.classList.remove('zd-copy-anchor')); document.removeEventListener('pointerdown', pointer, true); document.removeEventListener('pointerover', hoverTools, true); document.removeEventListener('keydown', keyboard, true); window.removeEventListener('resize', resize); closeMenu(); closeDialog(); closeReactions(); button?.remove(); style.remove(); visual.remove(); themeStyle.remove();
     if (window.fetch === wrappedFetch) window.fetch = original.fetch; if (XMLHttpRequest.prototype.open === wrappedOpen) XMLHttpRequest.prototype.open = original.open; if (XMLHttpRequest.prototype.send === wrappedSend) XMLHttpRequest.prototype.send = original.send; delete window[KEY];
   } };
   apply(); return mount() ? 'mounted' : 'waiting';

@@ -11,17 +11,18 @@
   try {
     if (api.settings.privacyPaused) document.dispatchEvent(new KeyboardEvent('keydown', {key:'P',ctrlKey:true,shiftKey:true,bubbles:true}));
     open(); for (const key of ['blur', 'blurList']) if (!api.settings[key]) toggle(key);
-    for (const effect of ['soft', 'telegram', 'mosaic', 'lorem', 'solid']) {
+    const effects = [...document.querySelector('[data-config=blurEffect]').options].map(option => option.value);
+    assert(effects.join(',') === 'soft,lorem', 'Only blur and dummy text are offered');
+    for (const effect of effects) {
       choose(effect);
       assert(api.settings.blurEffect === effect && JSON.parse(localStorage.getItem('zalodesk.settings.v2')).blurEffect === effect, effect + ' selected and saved');
       for (const selector of ['.conv-item-body', '.card--text']) {
         const filter = getComputedStyle(fixture.querySelector(selector)).filter;
-        assert(effect === 'lorem' ? filter === 'none' : effect === 'soft' ? filter.includes('blur(') : filter.includes('zalodesk-' + effect), effect + ' covers ' + selector);
+        assert(effect === 'lorem' ? filter === 'none' : filter.startsWith('blur('), effect + ' applies expected filter to ' + selector);
       }
       assert(getComputedStyle(fixture.querySelector('.card-send-time')).filter === 'none', effect + ' keeps time readable');
     }
-    assert(document.querySelector('#zalodesk-mosaic feTile') && document.querySelector('#zalodesk-telegram feImage'), 'Both effect pipelines mounted');
-    close(); open(); assert(document.querySelector('[data-config=blurEffect]').value === 'solid', 'Reopened menu remembers selection');
+    close(); open(); assert(document.querySelector('[data-config=blurEffect]').value === 'lorem', 'Reopened menu remembers selection');
   } finally {
     choose(original.blurEffect);
     for (const key of ['blur', 'blurList']) if (api.settings[key] !== original[key]) toggle(key);
