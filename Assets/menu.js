@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const KEY = '__zaloDeskV2', STORE = 'zalodesk.settings.v2';
-  const VERSION = '0.4.27';
+  const VERSION = '0.4.28';
   const SIGNATURE = 'Riêng tư|Giao diện|Công cụ|Cài đặt';
   window.__zaloDeskV1?.dispose();
   if (window[KEY]?.version === VERSION && window[KEY]?.signature === SIGNATURE) return window[KEY].mount() ? 'mounted' : 'waiting';
@@ -12,6 +12,7 @@
   const themes = {
     default: { name: 'Theo Zalo', colors: ['#edf2fa', '#ffffff', '#dbeaff', '#172b4d'] },
     midnight: { name: 'Midnight', colors: ['#0f172a', '#182338', '#274773', '#e2e8f0'] },
+    amoled: { name: 'AMOLED', colors: ['#000000', '#141414', '#202020', '#e4e8ee'] },
     ocean: { name: 'Ocean', colors: ['#eaf7ff', '#d9effb', '#b7e4fa', '#16425b'] },
     sakura: { name: 'Sakura', colors: ['#fff0f5', '#ffe2ec', '#ffd0e2', '#663047'] },
     forest: { name: 'Forest', colors: ['#eff8f0', '#deeddf', '#b7dfc5', '#204b39'] },
@@ -47,24 +48,303 @@
   function effectFilter() {
     return config.blurEffect === 'lorem' ? 'none' : `blur(${config.blurLevel}px)`;
   }
+  // Ca dao và tục ngữ từ calendarSayings.json của family_hub_vuexy.
   const proverbs = [
-    'Có công mài sắt, có ngày nên kim.',
-    'Đi một ngày đàng, học một sàng khôn.',
-    'Ăn quả nhớ kẻ trồng cây.',
-    'Uống nước nhớ nguồn.',
-    'Gần mực thì đen, gần đèn thì sáng.',
-    'Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.',
-    'Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.',
-    'Thương người như thể thương thân.',
-    'Học ăn, học nói, học gói, học mở.',
-    'Chớ thấy sóng cả mà ngã tay chèo.',
-    'Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau.',
-    'Đói cho sạch, rách cho thơm.',
-    'Có chí thì nên.',
-    'Tốt gỗ hơn tốt nước sơn.',
-    'Lá lành đùm lá rách.',
-    'Kiến tha lâu cũng đầy tổ.'
+    "Có công mài sắt có ngày nên kim.",
+    "Chuồn chuồn bay thấp thì mưa, bay cao thì nắng.",
+    "Ăn quả nhớ kẻ trồng cây.",
+    "Uống nước nhớ nguồn.",
+    "Tốt gỗ hơn tốt nước sơn.",
+    "Kiến đen tha trứng lên cao, thế nào cũng có mưa rào rất to.",
+    "Lá lành đùm lá rách.",
+    "Không thầy đố mày làm nên.",
+    "Năng nhặt chặt bị.",
+    "Không có lửa làm sao có khói.",
+    "Tay làm hàm nhai, tay quai miệng trễ.",
+    "Cái nết đánh chết cái đẹp.",
+    "Mống đông vồng tây, chẳng mưa dây cũng bão giật.",
+    "Ở hiền gặp lành.",
+    "Ăn cỗ đi trước, lội nước theo sau.",
+    "Một lòng thờ mẹ kính cha, cho tròn chữ hiếu mới là đạo con.",
+    "Có làm thì mới có ăn, không dưng ai dễ mang phần đến cho.",
+    "Giấy rách phải giữ lấy lề.",
+    "Ráng mỡ gà, có nhà thì giữ.",
+    "Thương người như thể thương thân.",
+    "Ai về Bình Định mà coi, con gái Bình Định bỏ roi đi quyền.",
+    "Anh em như thể tay chân, rách lành đùm bọc dở hay đỡ đần.",
+    "Làm ruộng ăn cơm nằm, chăn tằm ăn cơm đứng.",
+    "Đói cho sạch, rách cho thơm.",
+    "Ráng mỡ gà thì gió, ráng mỡ chó thì mưa.",
+    "Bán anh em xa mua láng giềng gần.",
+    "Học thầy không tày học bạn.",
+    "Con có cha như nhà có nóc.",
+    "Ai ơi bưng bát cơm đầy, dẻo thơm một hạt đắng cay muôn phần.",
+    "Tháng bảy kiến bò, chỉ lo lại lụt.",
+    "Đi một ngày đàng học một sàng khôn.",
+    "Cá không ăn muối cá ươn, con cãi cha mẹ trăm đường con hư.",
+    "Muốn ăn thì lăn vào bếp.",
+    "Trăng quầng thì hạn, trăng tán thì mưa.",
+    "Một miếng khi đói bằng một gói khi no.",
+    "Quạ tắm thì ráo, sáo tắm thì mưa.",
+    "Chim có tổ, người có tông.",
+    "Muốn no thì phải chăm làm, một hạt thóc vàng chín hạt mồ hôi.",
+    "Một lần bất tín, vạn lần bất tin.",
+    "Một con ngựa đau cả tàu bỏ cỏ.",
+    "Một kho vàng không bằng một nang chữ.",
+    "Tháng bảy heo may, chuồn chuồn bay thì bão.",
+    "Cây có cội, nước có nguồn.",
+    "Giàu đâu đến kẻ ngủ trưa, sang đâu đến kẻ say sưa tối ngày.",
+    "Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.",
+    "Nói lời thì giữ lấy lời, đừng như con bướm đậu rồi lại bay.",
+    "Người không học như ngọc không mài.",
+    "Con hơn cha là nhà có phúc.",
+    "Ăn ngay nói thật, mọi tật mọi lành.",
+    "Người ta đi cấy lấy công, tôi nay đi cấy còn trông nhiều bề.",
+    "Biết thì thưa thốt, không biết thì dựa cột mà nghe.",
+    "Ếch chết tại miệng.",
+    "Rủ nhau đi cấy đi cày, bây giờ khó nhọc có ngày phong lưu.",
+    "Tốt danh hơn lành áo.",
+    "Nắng tốt dưa, mưa tốt lúa.",
+    "Nhiều tay vỗ nên kêu.",
+    "Nhà Bè nước chảy chia hai, ai về Gia Định Đồng Nai thì về.",
+    "Một giọt máu đào hơn ao nước lã.",
+    "Trâu ơi ta bảo trâu này, trâu ra ngoài ruộng trâu cày với ta.",
+    "Mưa tháng ba hoa đất, mưa tháng tư hư đất.",
+    "Dốt đến đâu học lâu cũng biết.",
+    "Vàng thật không sợ lửa.",
+    "Thuận vợ thuận chồng tát biển Đông cũng cạn.",
+    "Ếch kêu uôm uôm, ao chuôm đầy nước.",
+    "Nước lã mà vã nên hồ, tay không mà nổi cơ đồ mới ngoan.",
+    "Lửa gần rơm lâu ngày cũng bén.",
+    "Cây ngay không sợ chết đứng.",
+    "Chị ngã em nâng.",
+    "Uốn cây từ thuở còn non, dạy con từ thuở con còn bi bô.",
+    "Của bền tại người.",
+    "Ai ơi đã quyết thì hành, đã đan thì lận tròn vành mới thôi.",
+    "Thật thà là cha quỷ quái.",
+    "Có phúc cùng hưởng, có họa cùng chia.",
+    "Gió bấc hiu hiu, sếu kêu thì rét.",
+    "Anh thuận em hòa là nhà có phúc.",
+    "Học ăn, học nói, học gói, học mở.",
+    "Ai ơi giữ chí cho bền, dù ai xoay hướng đổi nền mặc ai.",
+    "Có kiêng có lành.",
+    "Cha mẹ sinh con, trời sinh tính.",
+    "Cơm cha áo mẹ chữ thầy, gắng công mà học có ngày thành danh.",
+    "Có chí thì nên.",
+    "Mua danh ba vạn, bán danh ba đồng.",
+    "Tháng chín mưa rươi, tháng mười mưa cữ.",
+    "Nước mắt chảy xuôi.",
+    "Trọng thầy mới được làm thầy.",
+    "Ăn ít no lâu, ăn nhiều chóng hết.",
+    "Chớ thấy sóng cả mà ngã tay chèo.",
+    "Mồng chín tháng chín có mưa, thì con sắm sửa cày bừa làm ăn.",
+    "Có học mới hay, có cày mới biết.",
+    "Có mới nới cũ.",
+    "Thua keo này bày keo khác.",
+    "Mưa tháng bảy gãy cành trám, nắng tháng tám rám trái bòng.",
+    "Ăn mặn nói ngay còn hơn ăn chay nói dối.",
+    "Rủ nhau xem cảnh Kiếm Hồ, xem cầu Thê Húc xem chùa Ngọc Sơn.",
+    "Muốn biết phải hỏi, muốn giỏi phải học.",
+    "Ta về ta tắm ao ta, dù trong dù đục ao nhà vẫn hơn.",
+    "Được mùa lúa, úa mùa cau.",
+    "Thất bại là mẹ thành công.",
+    "Chữ tín quý hơn vàng.",
+    "Kiếm củi ba năm thiêu một giờ.",
+    "Con người có tổ có tông, như cây có cội như sông có nguồn.",
+    "Mau sao thì nắng, vắng sao thì mưa.",
+    "Lửa thử vàng, gian nan thử sức.",
+    "Nói phải củ cải cũng nghe.",
+    "Siêng làm thì có, siêng học thì hay.",
+    "Mây xanh thì nắng, mây trắng thì mưa.",
+    "Kiến tha lâu cũng đầy tổ.",
+    "Thuốc đắng dã tật, sự thật mất lòng.",
+    "Trăm nghe không bằng một thấy.",
+    "Bạn bè là nghĩa tương tri, sao cho sau trước một bề mới nên.",
+    "Tháng ba bà già đi biển.",
+    "Nắng tháng ba chó già lè lưỡi.",
+    "Thêm bạn bớt thù.",
+    "Ra đường hỏi già, về nhà hỏi trẻ.",
+    "Khéo ăn thì no, khéo co thì ấm.",
+    "Mất lòng trước, được lòng sau.",
+    "Có cứng mới đứng đầu gió.",
+    "Nắng chóng trưa, mưa chóng tối.",
+    "Cần cù bù thông minh.",
+    "Nói gần nói xa chẳng qua nói thật.",
+    "Trẻ cậy cha, già cậy con.",
+    "Trăm hay không bằng tay quen.",
+    "Lời nói gói vàng.",
+    "Lên non mới biết non cao, nuôi con mới biết công lao mẹ thầy.",
+    "Khách đến nhà không gà thì vịt.",
+    "Sau cơn mưa trời lại sáng.",
+    "Nói ngọt lọt đến xương.",
+    "Thờ cha mẹ ở hết lòng, ấy là chữ hiếu dạy trong luân thường.",
+    "Én bay thấp mưa ngập bờ ao, én bay cao mưa rào lại tạnh.",
+    "Lời chào cao hơn mâm cỗ.",
+    "Chưa học bò đã lo học chạy.",
+    "Nói hay hơn hay nói.",
+    "Trời đang nắng cỏ gà trắng thì mưa.",
+    "Đói lòng ăn hột chà là, để cơm nuôi mẹ mẹ già yếu răng.",
+    "Miếng trầu là đầu câu chuyện.",
+    "Nói có sách, mách có chứng.",
+    "Sông có khúc, người có lúc.",
+    "Gió thổi là chổi trời.",
+    "Mẹ già ở túp lều tranh, sớm thăm tối viếng mới đành dạ con.",
+    "Có đi có lại mới toại lòng nhau.",
+    "Sai một li đi một dặm.",
+    "Trong cái rủi có cái may.",
+    "Tháng bảy nước nhảy lên bờ.",
+    "Tham thì thâm.",
+    "Của cho không bằng cách cho.",
+    "Cha sinh không tày mẹ dưỡng.",
+    "Muốn ăn lúa tháng năm, trông trăng rằm tháng tám.",
+    "Đường đi hay tối, nói dối hay cùng.",
+    "Con chẳng chê cha mẹ khó, chó chẳng chê chủ nghèo.",
+    "Gừng càng già càng cay.",
+    "Mùa hè cá sông, mùa đông cá bể.",
+    "Xởi lởi trời cởi cho, so đo trời co lại.",
+    "Một con sâu làm rầu nồi canh.",
+    "Anh em khinh trước, làng nước khinh sau.",
+    "Sống lâu lên lão làng.",
+    "Của làm ra để trên gác, của cờ bạc để ngoài sân.",
+    "Lúa chiêm lấp ló đầu bờ, hễ nghe tiếng sấm phất cờ mà lên.",
+    "Gieo gió gặt bão.",
+    "Học tài thi phận.",
+    "Gió đông là chồng lúa chiêm, gió bấc là duyên lúa mùa.",
+    "Tháng tư đong đậu nấu chè, ăn Tết Đoan Ngọ trở về tháng năm.",
+    "Tre non dễ uốn.",
+    "Cây xanh thì lá cũng xanh, cha mẹ hiền lành để đức cho con.",
+    "Nhân nào quả nấy.",
+    "Ơn ai một chút chớ quên, phiền ai một chút để bên cạnh lòng.",
+    "Tiền vào nhà khó như gió vào nhà trống.",
+    "Cái bống là cái bống bang, khéo sảy khéo sàng cho mẹ nấu cơm.",
+    "Ăn bát cơm dẻo, nhớ nẻo đường đi.",
+    "Mồng một Tết cha, mồng hai Tết mẹ, mồng ba Tết thầy.",
+    "Cha nào con nấy.",
+    "Ai ơi chớ vội cười nhau, ngẫm mình cho tỏ trước sau hãy cười.",
+    "Một ngày nên nghĩa, chuyến đò nên quen.",
+    "Một nghề cho chín còn hơn chín nghề.",
+    "Ở sao cho vừa lòng người, ở rộng người cười ở hẹp người chê.",
+    "Tháng tám giỗ cha, tháng ba giỗ mẹ.",
+    "Buôn tàu buôn bè không bằng ăn dè hà tiện.",
+    "Con nhà tông không giống lông cũng giống cánh.",
+    "Mỗi cây mỗi hoa, mỗi nhà mỗi cảnh.",
+    "Chơi xuân kẻo hết xuân đi, cái già sồng sộc nó thì theo sau.",
+    "Cái khó ló cái khôn.",
+    "Một điều nhịn chín điều lành.",
+    "Giỏ nhà ai, quai nhà nấy.",
+    "Bàn tay có ngón dài ngón ngắn.",
+    "Thức lâu mới biết đêm dài, ở lâu mới biết con người có nhân.",
+    "Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau.",
+    "Đường dài mới biết ngựa hay.",
+    "Mật ngọt chết ruồi.",
+    "Nhất nước, nhì phân, tam cần, tứ giống.",
+    "Ngọc lành có vết.",
+    "Ăn phải nhai, nói phải nghĩ.",
+    "Ăn ở có nhân, mười phần chẳng thiệt.",
+    "Người đẹp vì lụa, lúa tốt vì phân.",
+    "Lạt mềm buộc chặt.",
+    "Ăn trông nồi, ngồi trông hướng.",
+    "Được mùa chớ phụ ngô khoai, đến khi thất bát lấy ai bạn cùng.",
+    "Già néo đứt dây.",
+    "Gần mực thì đen, gần đèn thì sáng.",
+    "Ít chắt chiu hơn nhiều phung phí.",
+    "Đói thì ăn ráy ăn khoai, chớ thấy lúa trổ tháng hai mà mừng.",
+    "Ăn chọn nơi, chơi chọn bạn.",
+    "Gần chùa gọi Bụt bằng anh.",
+    "Con trâu là đầu cơ nghiệp.",
+    "Ăn tùy nơi, chơi tùy chốn.",
+    "Ăn cây nào rào cây ấy.",
+    "Ruộng không phân như thân không của.",
+    "Yêu nhau chín bỏ làm mười.",
+    "Đồng tiền liền khúc ruột.",
+    "Ăn có chừng, chơi có độ.",
+    "Một lượt cỏ thêm giỏ thóc.",
+    "Ăn cho đều, kêu cho sòng.",
+    "Khoai đất lạ, mạ đất quen.",
+    "Buôn có bạn, bán có phường.",
+    "Ăn nên đọi, nói nên lời.",
+    "Cấy thưa thừa thóc, cấy dày cóc được ăn.",
+    "Một nụ cười bằng mười thang thuốc bổ.",
+    "Một mặt người bằng mười mặt của.",
+    "Cẩn tắc vô áy náy.",
+    "Của một đồng, công một nén.",
+    "Nhai kỹ no lâu, cày sâu tốt lúa.",
+    "Đi đâu mà vội mà vàng, mà vấp phải đá mà quàng phải dây.",
+    "Phòng bệnh hơn chữa bệnh.",
+    "Đói giỗ cha, no ba ngày Tết.",
+    "Tốt giống tốt má, tốt mạ tốt lúa.",
+    "Mất bò mới lo làm chuồng.",
+    "Thứ nhất cày ải, thứ nhì vãi phân.",
+    "Ăn cơm có canh, tu hành có bạn.",
+    "Nước đến chân mới nhảy.",
+    "Lấy công làm lãi.",
+    "Đi cho biết đó biết đây, ở nhà với mẹ biết ngày nào khôn.",
+    "Nhất thì nhì thục.",
+    "Cơm không rau như đau không thuốc.",
+    "Nước xa không cứu được lửa gần.",
+    "Nhất canh trì, nhị canh viên, tam canh điền.",
+    "Dâu hiền hơn con gái.",
+    "Đói ăn rau, đau uống thuốc.",
+    "Đất có lề, quê có thói.",
+    "Đông tay hơn hay làm.",
+    "Cơm tẻ là mẹ ruột.",
+    "Ăn có mời, làm có khiến.",
+    "Ăn cơm mới, nói chuyện cũ.",
+    "Ở bầu thì tròn, ở ống thì dài.",
+    "Một nong tằm là năm nong kén.",
+    "Người ta là hoa đất.",
+    "Ăn của rừng rưng rưng nước mắt.",
+    "Đất lành chim đậu.",
+    "Người sống đống vàng.",
+    "Ngồi ăn núi lở.",
+    "Nhà sạch thì mát, bát sạch ngon cơm.",
+    "Có bột mới gột nên hồ.",
+    "Ăn không lo, của kho cũng hết.",
+    "Không ai giàu ba họ, không ai khó ba đời.",
+    "Bụng làm dạ chịu.",
+    "Người làm ra của, chứ của không làm ra người.",
+    "Ăn nhạt mới biết thương mèo.",
+    "Đầu xuôi đuôi lọt.",
+    "Rủ nhau xuống bể mò cua, đem về nấu quả mơ chua trên rừng.",
+    "Tiền nào của nấy.",
+    "Có nuôi con mới biết lòng cha mẹ.",
+    "Có cây dây mới leo.",
+    "Có thực mới vực được đạo.",
+    "Của rẻ là của ôi.",
+    "Có chí làm quan, có gan làm giàu.",
+    "Nét chữ nết người.",
+    "Ăn ít ngon nhiều.",
+    "Ăn quen nhịn không quen.",
+    "Của đi thay người.",
+    "Làm khi lành để dành khi đau.",
+    "Chuông có đánh mới kêu, đèn có khêu mới tỏ.",
+    "Nhất chín nhì bù.",
+    "Nắng hạn gặp mưa rào.",
+    "Tốt đẹp phô ra, xấu xa đậy lại.",
+    "Con dại cái mang.",
+    "Chơi dao có ngày đứt tay.",
+    "Có còn hơn không.",
+    "Lễ Phật quanh năm không bằng rằm tháng giêng.",
+    "Ăn bớt bát, nói bớt lời.",
+    "Bà con vì tổ vì tiên, không phải vì tiền vì gạo.",
+    "Thùng rỗng kêu to.",
+    "Lạy trời mưa xuống, lấy nước tôi uống, lấy ruộng tôi cày.",
+    "Đất có chỗ bồi chỗ lở.",
+    "Nhất cận thị, nhị cận giang.",
+    "Bao giờ cây lúa còn bông, thì còn ngọn cỏ ngoài đồng trâu ăn.",
   ];
+  const remainingProverbs = [];
+  let lastProverb;
+  function drawProverb() {
+    if (remainingProverbs.length === 0) remainingProverbs.push(...proverbs);
+    // Exclude the previous draw when starting a new cycle.
+    const previousIndex = remainingProverbs.length === proverbs.length ? remainingProverbs.indexOf(lastProverb) : -1;
+    const eligibleCount = remainingProverbs.length - Number(previousIndex !== -1);
+    const index = Math.floor(Math.random() * eligibleCount);
+    const [proverb] = remainingProverbs.splice(previousIndex !== -1 && index >= previousIndex ? index + 1 : index, 1);
+    lastProverb = proverb;
+    return proverb;
+  }
   const proverbByScope = new WeakMap();
   const loremNodes = new Map();
   let loremPointer;
@@ -90,7 +370,7 @@
         if (!original.trim()) continue;
         let fake = '';
         if (!usedScopes.has(scope)) {
-          if (!proverbByScope.has(scope)) proverbByScope.set(scope, proverbs[Math.floor(Math.random() * proverbs.length)]);
+          if (!proverbByScope.has(scope)) proverbByScope.set(scope, drawProverb());
           fake = proverbByScope.get(scope);
           usedScopes.add(scope);
         }
@@ -126,12 +406,42 @@
       ${privacyOn && config.names ? `.conv-item-title__name,.card-sender-name,.header-title,.header-info__name{filter:blur(7px) !important}.conv-item:hover .conv-item-title__name,.card-sender-name:hover,.header-title:hover,.header-info__name:hover{filter:none !important}` : ''}
       ${privacyOn && config.avatars ? `.zavatar{position:relative}.zavatar img{opacity:0 !important}.zavatar:after{content:'';position:absolute;inset:0;display:block;background:#e4eaf1 url("${chosenAvatar()}") center/cover no-repeat;border-radius:50% !important;box-shadow:inset 0 0 0 1px #00000008;pointer-events:none}.zavatar:hover img{opacity:1 !important}.zavatar:hover:after{display:none}` : ''}`;
     const [bg, surface, mine, text] = themes[config.theme].colors;
+    const amoled = config.theme === 'amoled';
+    const amoledStyle = amoled ? `
+      :root,body{
+        color-scheme:dark;
+        --layer-background:${surface} !important;
+        --layer-background-hover:#222222 !important;
+        --text-primary:${text} !important;
+        --text-secondary:#aab3bf !important;
+        --icon-primary:${text} !important;
+        --icon-secondary:#aab3bf !important;
+        --divider:#303030 !important;
+        --border:#3a3a3a !important;
+      }
+      body,#app,#chatViewContainer{background:${bg} !important;color:${text} !important}
+      #sidebarNav,#conversationList,.conv-list,.conv-list-box{background:#080808 !important;color:${text} !important}
+      #sidebarNav,#main-tab{box-shadow:inset -1px 0 #202020}
+      #main-tab,#container > .titlebar,#sidebarNav .msg-filters-bar,#sidebarNav .gridv2.flx-al-c:has(> .group-search),
+      #chatViewContainer > header,.chat-box-input-container,.chat-box-bar,.chat-box-input,.chat-box-toolbar,
+      .chat-input-container,.chat-input-wrapper,.chat-input-content{background:#0e0e0e !important;color:${text} !important}
+      #chatViewContainer > header,#sidebarNav .msg-filters-bar{box-shadow:inset 0 -1px #202020}
+      .chat-box-input-container{box-shadow:inset 0 1px #202020}
+      #sidebarNav .group-search input{background:#181818 !important;color:${text} !important;border-radius:8px}
+      .chat-input-content [contenteditable],.chat-box-input [contenteditable]{color:${text} !important;caret-color:${text}}
+    ` : '';
     themeStyle.textContent = config.theme === 'default' ? '' : `
       #container,#chatView,.chat-content,.chat-view,.chat-view__body{background:${bg} !important;color:${text} !important}
       .conv-list,.conv-list-box,.chat-input,.chat-input-container,.chat-input-container--audit-2023,.chat-header,.header-info,.chat-info{background:${surface} !important;color:${text} !important}
-      .conv-item,.msg-item{background:${surface} !important;color:${text} !important}.conv-item:hover,.conv-item.selected,.msg-item:hover,.msg-item.selected{background:${mine} !important}
-      .card,.card--text,.message-frame{background:${surface} !important;color:${text} !important}.me.card,.me .card--text,.message-frame.me{background:${mine} !important;color:${text} !important}
-      .conv-item-title__name,.conv-item-body,.header-title,.header-info__name,.card-sender-name,.card--text .text,.chat-input [contenteditable]{color:${text} !important}`;
+      :is(#sidebarNav #conversationList,.conv-list,.conv-list-box){
+        --layer-background:${amoled ? '#080808' : surface};
+        --layer-background-hover:${amoled ? '#141414' : mine};
+        --layer-background-selected:${amoled ? '#151d27' : mine};
+        --text-primary:${text};
+      }
+      .chat-message{--white-message:${surface};--blue-message:${mine};--text-primary:${text}}
+      .conv-item-title__name,.conv-item-body,.header-title,.header-info__name,.card-sender-name,.chat-input [contenteditable]{color:${text} !important}
+      ${amoledStyle}`;
     style.textContent = `
       ${config.hideCloud ? '.leftbar-tab[data-id="div_Main_Tab_zCloud"]{display:none !important}' : ''}
       ${config.hideScreenshot ? '.leftbar-tab[data-id="div_Main_TabScreenshot"]{display:none !important}' : ''}

@@ -2,6 +2,8 @@
 
 Tải ứng dụng Windows: [bản phát hành mới nhất](https://github.com/PATCoder97/ZaloDesk/releases/latest).
 
+Bản 0.4.28 thêm giao diện **AMOLED**, dùng màu theo theme cho bong bóng chat và danh sách hội thoại. Chế độ **Chữ giả (Ca dao, tục ngữ)** có 282 câu và rút ngẫu nhiên hết một lượt trước khi xáo lại.
+
 Bản 0.4.27 bỏ cách tự chọn theo số trong tên thư mục. App ưu tiên Zalo đang chạy, sau đó đường dẫn đã lưu từ lần chọn trước; nếu có nhiều bộ cài chưa xác định thì yêu cầu chọn đúng EXE. Nút **Kiểm tra** hiển thị phiên bản đọc từ metadata EXE cùng đường dẫn đầy đủ. Mẫu patch được nhận diện theo nội dung file, không theo tên thư mục hay số phiên bản.
 
 Bản 0.4.26 bổ sung cấu trúc DevTools đặt trực tiếp trong cấu hình cửa sổ và nút **Kiểm tra** để đọc trạng thái EXE, ASAR và backup ngay trong app. Toàn bộ logic kiểm tra, patch, backup và restore được biên dịch trong `ZaloDesk.exe`; không cần thư mục batch, script Python, Node hay tải công cụ ngoài. Mẫu mới chỉ bật DevTools ở cấu hình cửa sổ chat có `preload-render.js`, giữ nguyên các tùy chọn bảo mật khác. Mẫu chưa được hỗ trợ vẫn bị từ chối trước khi ghi.

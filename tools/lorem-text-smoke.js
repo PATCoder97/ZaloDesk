@@ -14,8 +14,8 @@
     if(api.settings.privacyPaused) pause();
     open();set('blur',true);set('blurList',true);choose('lorem');
     const proverb = text.firstChild.data, preview = root.querySelector('.conv-item-body');
-    assert(proverb.endsWith('.') && text.textContent===proverb && !proverb.includes('Secret'),'One whole proverb replaces the message, including punctuation and nested text');
-    assert(preview.textContent.endsWith('.') && !preview.textContent.includes('123'),'Conversation preview uses a proverb');
+    assert(/[.!?…]$/u.test(proverb) && text.textContent===proverb && !proverb.includes('Secret'),'One whole proverb replaces the message, including punctuation and nested text');
+    assert(/[.!?…]$/u.test(preview.textContent) && !preview.textContent.includes('123'),'Conversation preview uses a proverb');
     assert(text.querySelector('strong')===strong && text.querySelector('br'),'Original formatting and child elements preserved');
     assert(getComputedStyle(text).filter==='none' && getComputedStyle(root.querySelector('.conv-item-body')).filter==='none','No covering filter on text');
     assert(root.querySelector('.card-send-time').textContent==='12:00' && root.querySelector('.conv-item-title__name').textContent==='Real name','Names and timestamps unchanged');
