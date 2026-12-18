@@ -8,14 +8,27 @@
   const pause = () => document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyP',ctrlKey:true,shiftKey:true,bubbles:true}));
   const root = document.createElement('div'); root.style.cssText='position:fixed;left:-2000px';
   root.innerHTML='<div class="conv-item"><span class="conv-item-title__name">Real name</span><div class="conv-item-body">Private preview 123</div></div><div class="chat-message"><div class="message-action"><div class="text-message__container"><div class="card--text">Secret <strong>message</strong><br>next line!</div></div><div class="card-send-time">12:00</div></div></div>';
+  root.insertAdjacentHTML('beforeend', '<div class="chat-message"><div class="message-action"><div class="img-msg-v2 -caption" data-id="div_ReceivedMsg_Photo"><div class="img-center-box"><img alt=""></div><div class="img-msg-v2__ft"><div class="img-msg-v2__cap"><span>Photo caption </span><a>Secret link</a></div><div class="card-send-time">12:01</div></div></div></div></div>');
+  root.insertAdjacentHTML('beforeend', '<div class="chat-message"><div class="message-action"><div class="img-msg-v2" data-id="div_ReceivedMsg_Photo"><img alt=""></div></div></div>');
   document.body.append(root);
   const text=root.querySelector('.card--text'), strong=text.querySelector('strong');
+  const photo=root.querySelector('.img-msg-v2'), caption=photo.querySelector('.img-msg-v2__cap'), image=photo.querySelector('img');
   try {
     if(api.settings.privacyPaused) pause();
     open();set('blur',true);set('blurList',true);choose('lorem');
     const proverb = text.firstChild.data, preview = root.querySelector('.conv-item-body');
     assert(/[.!?…]$/u.test(proverb) && text.textContent===proverb && !proverb.includes('Secret'),'One whole proverb replaces the message, including punctuation and nested text');
     assert(/[.!?…]$/u.test(preview.textContent) && !preview.textContent.includes('123'),'Conversation preview uses a proverb');
+    const fakeCaption = caption.textContent;
+    assert(/[.!?…]$/u.test(fakeCaption) && !fakeCaption.includes('Photo caption') && !fakeCaption.includes('Secret link'),'Photo caption and link text are replaced together');
+    assert(getComputedStyle(image).filter===`blur(${api.settings.blurLevel}px)` && getComputedStyle(photo).filter==='none' && getComputedStyle(caption).filter==='none','Photo pixels blur and the fake caption stays readable');
+    const standalone = root.querySelector('.img-msg-v2:not(.-caption)');
+    assert(getComputedStyle(standalone).filter===`blur(${api.settings.blurLevel}px)` && standalone.textContent==='','Standalone photo blurs without adding text');
+    assert(photo.querySelector('.card-send-time').textContent==='12:01','Photo timestamp remains unchanged');
+    caption.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));
+    assert(caption.textContent==='Photo caption Secret link','Hover restores the original photo caption');
+    caption.dispatchEvent(new PointerEvent('pointerout',{bubbles:true,relatedTarget:document.body}));
+    assert(caption.textContent===fakeCaption,'Leaving restores the same fake caption');
     assert(text.querySelector('strong')===strong && text.querySelector('br'),'Original formatting and child elements preserved');
     assert(getComputedStyle(text).filter==='none' && getComputedStyle(root.querySelector('.conv-item-body')).filter==='none','No covering filter on text');
     assert(root.querySelector('.card-send-time').textContent==='12:00' && root.querySelector('.conv-item-title__name').textContent==='Real name','Names and timestamps unchanged');
@@ -30,6 +43,7 @@
     assert(text.textContent==='Updated messagemessagenext line!','Pause restores latest content without overwriting renderer updates');
     pause();choose('soft');
     assert(root.querySelector('.conv-item-body').textContent==='Private preview 123','Changing effects restores original preview');
+    assert(caption.textContent==='Photo caption Secret link','Changing effects restores the original photo caption');
   } finally {
     open();choose(original.blurEffect);set('blur',original.blur);set('blurList',original.blurList);
     if(api.settings.privacyPaused!==original.privacyPaused) pause();

@@ -347,6 +347,7 @@
   }
   const proverbByScope = new WeakMap();
   const loremNodes = new Map();
+  const photoCaption = '.img-msg-v2__cap';
   let loremPointer;
   function restoreLorem() {
     for (const [node, saved] of loremNodes) if (node.data === saved.fake) node.data = saved.original;
@@ -356,7 +357,7 @@
     if (disposed || config.privacyPaused || config.blurEffect !== 'lorem') { restoreLorem(); return; }
     const roots = [];
     if (config.blurList) roots.push(...document.querySelectorAll('.conv-item-body'));
-    if (config.blur) roots.push(...document.querySelectorAll('.chat-message .text-message__container,.chat-message .card--text,.chat-message [data-id="div_ReceivedMsg_Text"]'));
+    if (config.blur) roots.push(...document.querySelectorAll(`.chat-message :is(.text-message__container,.card--text,[data-id="div_ReceivedMsg_Text"],${photoCaption})`));
     const wanted = new Map();
     const usedScopes = new Set();
     for (const root of roots) {
@@ -398,11 +399,13 @@
     const privacyOn = !config.privacyPaused;
     const contentParts = '.message-action > :not(.message-reaction-container):not(.card-send-time):not(.zd-copy-action)';
     const oldParts = ':is(.text-message__container,.card--text,.chatImageMessage,.img-msg-v2,.card--group-photo,.file-message__container,.video-msg-container,.chatStickerMessage,.chatGifMessage)';
+    const photo = ':is(.chatImageMessage,.img-msg-v2,.card--group-photo,[data-id="div_ReceivedMsg_Photo"])';
+    const loremMedia = `:is(${photo}:not(:has(${photoCaption})),${photo}:has(${photoCaption}) img,.video-msg-container,.chatStickerMessage,.chatGifMessage)`;
     visual.textContent = `
       ${config.quickCopy ? '.chat-message > .message-wrapper{max-width:calc(100% - 120px)}' : ''}
       ${privacyOn && config.blurList ? `.conv-item-body{filter:${effectFilter()} !important;transition:filter .15s}.conv-item:hover .conv-item-body,.msg-item:hover .conv-item-body{filter:none !important}` : ''}
-      ${privacyOn && config.blur ? `.chat-message ${contentParts},.chat-message:not(:has(.message-action)) ${oldParts}{filter:${effectFilter()} !important;transition:filter .15s}.chat-message:hover ${contentParts},.chat-message:not(:has(.message-action)):hover ${oldParts}{filter:none !important}` : ''}
-      ${privacyOn && config.blur && config.blurEffect === 'lorem' ? `.chat-message :is(.chatImageMessage,.img-msg-v2,.card--group-photo,.video-msg-container,.chatStickerMessage,.chatGifMessage){filter:blur(${config.blurLevel}px) !important}.chat-message:hover :is(.chatImageMessage,.img-msg-v2,.card--group-photo,.video-msg-container,.chatStickerMessage,.chatGifMessage){filter:none !important}` : ''}
+      ${privacyOn && config.blur && config.blurEffect !== 'lorem' ? `.chat-message ${contentParts},.chat-message:not(:has(.message-action)) ${oldParts}{filter:${effectFilter()} !important;transition:filter .15s}.chat-message:hover ${contentParts},.chat-message:not(:has(.message-action)):hover ${oldParts}{filter:none !important}` : ''}
+      ${privacyOn && config.blur && config.blurEffect === 'lorem' ? `.chat-message ${loremMedia}{filter:blur(${config.blurLevel}px) !important}.chat-message:hover ${loremMedia}{filter:none !important}` : ''}
       ${privacyOn && config.names ? `.conv-item-title__name,.card-sender-name,.header-title,.header-info__name{filter:blur(7px) !important}.conv-item:hover .conv-item-title__name,.card-sender-name:hover,.header-title:hover,.header-info__name:hover{filter:none !important}` : ''}
       ${privacyOn && config.avatars ? `.zavatar{position:relative}.zavatar img{opacity:0 !important}.zavatar:after{content:'';position:absolute;inset:0;display:block;background:#e4eaf1 url("${chosenAvatar()}") center/cover no-repeat;border-radius:50% !important;box-shadow:inset 0 0 0 1px #00000008;pointer-events:none}.zavatar:hover img{opacity:1 !important}.zavatar:hover:after{display:none}` : ''}`;
     const [bg, surface, mine, text] = themes[config.theme].colors;
